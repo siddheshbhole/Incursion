@@ -20,6 +20,10 @@ import {
   RotateCcw,
   Headphones,
   ChevronRight,
+  Smartphone,
+  Watch,
+  Camera,
+  Backpack,
 } from 'lucide-react';
 
 const categoriesSidebar = [
@@ -35,316 +39,296 @@ const categoriesSidebar = [
 ];
 
 const shopByCategory = [
-  { name: 'Electronics', emoji: '📱', bg: '#eff6ff' },
-  { name: 'Fashion', emoji: '🧥', bg: '#fff7ed' },
-  { name: 'Home & Living', emoji: '🛋️', bg: '#f1f5f9' },
-  { name: 'Beauty', emoji: '🧴', bg: '#fdf2f8' },
-  { name: 'Sports', emoji: '👟', bg: '#f0fdf4' },
-  { name: 'Toys & Games', emoji: '🧸', bg: '#fefce8' },
-  { name: 'Automotive', emoji: '🛞', bg: '#f8fafc' },
-  { name: 'Books', emoji: '📚', bg: '#eef2ff' },
+  { name: 'Electronics', icon: Smartphone, color: '#2563eb', bg: '#eff6ff' },
+  { name: 'Fashion', icon: Shirt, color: '#ea580c', bg: '#fff7ed' },
+  { name: 'Home & Living', icon: Sofa, color: '#475569', bg: '#f1f5f9' },
+  { name: 'Beauty', icon: Sparkles, color: '#db2777', bg: '#fdf2f8' },
+  { name: 'Sports', icon: Dumbbell, color: '#16a34a', bg: '#f0fdf4' },
+  { name: 'Toys & Games', icon: Gamepad2, color: '#ca8a04', bg: '#fefce8' },
+  { name: 'Automotive', icon: Car, color: '#334155', bg: '#f8fafc' },
+  { name: 'Books', icon: BookOpen, color: '#4f46e5', bg: '#eef2ff' },
 ];
 
 const bestSellers = [
   {
     name: 'Wireless Earbuds Pro',
     price: '$129.00',
-    emoji: '🎧',
-    exposedHtml: '<span class="sku">SKU-8821</span> <!-- bin_A4 -->',
+    icon: Headphones,
+    exposedHtml: '<span class="sku">SKU-8821</span>',
   },
   {
     name: 'Smart Watch Series 7',
     price: '$249.00',
-    emoji: '⌚',
+    icon: Watch,
     normalDesc: 'AMOLED display, 7-day battery',
   },
   {
     name: 'Laptop Backpack',
     price: '$59.00',
-    emoji: '🎒',
+    icon: Backpack,
     exposedHtml: '<div data-wms="stock:0">ERR_SYNC</div>',
   },
   {
     name: 'Running Shoes',
     price: '$89.00',
-    emoji: '👟',
+    icon: Dumbbell,
     normalDesc: 'Lightweight breathable mesh',
   },
   {
     name: 'Digital Camera 4K',
     price: '$549.00',
-    emoji: '📷',
+    icon: Camera,
     normalDesc: '24MP sensor, optical zoom',
   },
 ];
 
-export default function PitorStore({ onTriggerChaos, onCrossToWMS, vanishedButtons }) {
+export default function PitorStore({ onTriggerChaos, onCrossToWMS, onNavigate, vanishedButtons }) {
+  const [searchQuery, setSearchQuery] = React.useState('');
   const isVanished = (id) => vanishedButtons.includes(id);
 
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) onNavigate('shop');
+  };
+
   return (
-    <section
-      id="pitor-section"
-      className="relative bg-white text-slate-900 border-b-4 border-cyan-400"
-      style={{ minHeight: '95vh' }}
-    >
+    <section id="pitor-section" className="pitor-wrapper">
       {/* Black Corruption Spots */}
-      <div className="black-spot" style={{ width: 46, height: 46, top: 88, right: '18%' }} />
-      <div className="black-spot" style={{ width: 64, height: 64, bottom: 90, left: '26%' }} />
-      <div className="black-spot" style={{ width: 32, height: 32, top: '52%', right: '6%' }} />
+      <div className="black-spot" style={{ width: 42, height: 42, top: 96, right: '16%' }} />
+      <div className="black-spot" style={{ width: 58, height: 58, bottom: 75, left: '24%' }} />
 
       {/* Top Header */}
-      <header className="border-b border-slate-200 bg-white sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-          {/* Logo */}
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-white font-extrabold text-xl shadow-sm">
-              P
+      <header className="pitor-topbar">
+        <div className="pitor-container">
+          <div className="pitor-header-row">
+            <div className="pitor-logo">
+              <div className="pitor-logo-mark">P</div>
+              <span className="pitor-logo-text">PITOR</span>
             </div>
-            <span className="text-2xl font-extrabold tracking-tight text-blue-600">PITOR</span>
-            <span className="ml-2 text-[11px] font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
-              pitor.store
-            </span>
+
+            <form className="pitor-search" onSubmit={handleSearch}>
+              <input
+                type="text"
+                placeholder="Search for products..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <button type="submit" className="pitor-search-icon" style={{ cursor: 'pointer' }}>
+                <Search size={16} />
+              </button>
+            </form>
+
+            <div className="pitor-actions">
+              <button onClick={onTriggerChaos} className="pitor-action-btn" style={{ cursor: 'pointer' }}>
+                <User size={20} />
+                <span>Account</span>
+              </button>
+              <button
+                onClick={onTriggerChaos}
+                className={`pitor-action-btn ${
+                  isVanished('pitor-wishlist') ? 'btn-vanished' : 'btn-visible'
+                }`}
+                style={{ cursor: 'pointer' }}
+              >
+                <Heart size={20} />
+                <span>Wishlist</span>
+              </button>
+              <button
+                onClick={onCrossToWMS}
+                className="pitor-action-btn"
+                style={{ cursor: 'pointer' }}
+                title="Mixed path -> redirects to 3DLogistiX"
+              >
+                <ShoppingCart size={20} />
+                <span className="pitor-cart-badge">0</span>
+                <span>Cart</span>
+              </button>
+            </div>
           </div>
 
-          {/* Search Bar */}
-          <div className="flex-1 max-w-xl relative">
-            <input
-              type="text"
-              placeholder="Search for products..."
-              className="w-full pl-4 pr-10 py-2.5 rounded-full border border-slate-300 bg-slate-50 text-sm focus:outline-none focus:border-blue-500"
-              readOnly
-            />
-            <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
+          <div className="pitor-nav-row">
+            <button onClick={() => onNavigate('shop')} className="pitor-browse-btn" style={{ cursor: 'pointer' }}>
+              <Menu size={16} />
+              <span>Browse Categories</span>
+            </button>
+
+            <nav className="pitor-nav-links">
+              <button onClick={() => onNavigate(null)} className="active" style={{ cursor: 'pointer' }}>Home</button>
+              <button onClick={() => onNavigate('shop')} style={{ cursor: 'pointer' }}>
+                Shop
+              </button>
+              <button
+                onClick={onTriggerChaos}
+                className={isVanished('pitor-deals') ? 'btn-vanished' : 'btn-visible'}
+                style={{ cursor: 'pointer' }}
+              >
+                Deals
+              </button>
+              <button onClick={() => onNavigate('shop')} style={{ cursor: 'pointer' }}>New Arrivals</button>
+              <button onClick={() => onNavigate('shop')} style={{ cursor: 'pointer' }}>Best Sellers</button>
+              <button
+                onClick={onCrossToWMS}
+                style={{ cursor: 'pointer', fontWeight: 600, color: '#0b5ed7' }}
+                title="Mixed Path: Jumps to 3DLogistiX"
+              >
+                Track Order
+              </button>
+              <button onClick={onTriggerChaos} style={{ cursor: 'pointer' }}>Contact Us</button>
+            </nav>
           </div>
-
-          {/* Right Actions */}
-          <div className="flex items-center gap-5 text-sm font-medium text-slate-700">
-            <button
-              onClick={() => {}}
-              className="flex flex-col items-center hover:text-blue-600 cursor-default"
-              title="Static button"
-            >
-              <User className="w-5 h-5" />
-              <span className="text-xs mt-0.5">Account</span>
-            </button>
-            <button
-              onClick={onTriggerChaos}
-              className={`flex flex-col items-center hover:text-blue-600 cursor-pointer ${
-                isVanished('pitor-wishlist') ? 'btn-vanished' : 'btn-visible'
-              }`}
-            >
-              <Heart className="w-5 h-5" />
-              <span className="text-xs mt-0.5">Wishlist</span>
-            </button>
-            <button
-              onClick={onCrossToWMS}
-              className="relative flex flex-col items-center hover:text-blue-600 cursor-pointer"
-              title="Mixed path -> redirects to 3DLogistiX"
-            >
-              <ShoppingCart className="w-5 h-5" />
-              <span className="absolute -top-1.5 -right-2 bg-blue-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                0
-              </span>
-              <span className="text-xs mt-0.5">Cart</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Navigation Bar */}
-        <div className="max-w-7xl mx-auto px-4 py-2 flex items-center gap-6 border-t border-slate-100 text-sm">
-          <button
-            onClick={() => {}}
-            className="bg-blue-600 text-white px-4 py-2 rounded-md font-semibold flex items-center gap-2 shadow-sm cursor-default"
-          >
-            <Menu className="w-4 h-4" />
-            Browse Categories
-          </button>
-
-          <nav className="flex items-center gap-6 font-medium text-slate-600 overflow-x-auto">
-            <button className="text-blue-600 border-b-2 border-blue-600 pb-1 cursor-default">Home</button>
-            <button onClick={onTriggerChaos} className="hover:text-blue-600 cursor-pointer">
-              Shop
-            </button>
-            <button
-              onClick={onTriggerChaos}
-              className={`hover:text-blue-600 cursor-pointer ${
-                isVanished('pitor-deals') ? 'btn-vanished' : 'btn-visible'
-              }`}
-            >
-              Deals
-            </button>
-            <button className="hover:text-blue-600 cursor-default">New Arrivals</button>
-            <button className="hover:text-blue-600 cursor-default">Best Sellers</button>
-            <button
-              onClick={onCrossToWMS}
-              className="hover:text-pink-600 text-slate-700 font-semibold cursor-pointer"
-              title="Mixed Path: Jumps to Warehouse Orders"
-            >
-              Track Order
-            </button>
-            <button className="hover:text-blue-600 cursor-default">Contact Us</button>
-          </nav>
         </div>
       </header>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-5 grid grid-cols-12 gap-6">
-        {/* Left Sidebar Categories */}
-        <aside className="col-span-12 md:col-span-3 bg-white border border-slate-200 rounded-xl p-3 shadow-sm h-fit">
-          <ul className="space-y-1">
+      <div className="pitor-container">
+        <div className="pitor-main-grid">
+          {/* Left Sidebar */}
+          <aside className="pitor-sidebar">
             {categoriesSidebar.map((cat) => {
               const Icon = cat.icon;
               return (
-                <li key={cat.name}>
-                  <button
-                    onClick={() => {}}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-700 hover:bg-slate-50 cursor-default text-left"
-                  >
-                    <Icon className="w-4 h-4 text-slate-400" />
-                    <span>{cat.name}</span>
-                  </button>
-                </li>
+                <button
+                  key={cat.name}
+                  onClick={() => onNavigate('shop')}
+                  className="pitor-sidebar-item"
+                  style={{ cursor: 'pointer' }}
+                >
+                  <Icon size={15} color="#6b7280" />
+                  <span>{cat.name}</span>
+                </button>
               );
             })}
-          </ul>
-          <div className="mt-3 pt-3 border-t border-slate-100">
-            <button
-              onClick={onTriggerChaos}
-              className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-600 cursor-pointer"
-            >
-              <span>View All Categories</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </aside>
-
-        {/* Right Main Area */}
-        <div className="col-span-12 md:col-span-9 space-y-6">
-          {/* Hero Banner */}
-          <div className="rounded-2xl bg-gradient-to-r from-slate-100 via-blue-50 to-indigo-100 p-8 flex flex-col md:flex-row items-center justify-between gap-6 border border-slate-200 shadow-sm relative overflow-hidden">
-            <div className="max-w-md space-y-3 z-10">
-              <span className="text-xs font-bold tracking-wider text-blue-600 uppercase">
-                WELCOME TO PITOR
-              </span>
-              <h1 className="text-4xl font-extrabold text-slate-900 leading-tight">
-                Discover. Shop. Enjoy.
-              </h1>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Find the best products at the best prices. Fast delivery. Easy returns.
-              </p>
-              <div className="pt-2 flex items-center gap-3">
-                <button
-                  onClick={onTriggerChaos}
-                  className={`bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg font-semibold text-sm shadow cursor-pointer ${
-                    isVanished('pitor-shop-now') ? 'btn-vanished' : 'btn-visible'
-                  }`}
-                >
-                  Shop Now
-                </button>
-                <span className="exposed-html">
-                  {'<button onclick="wms_sync()">ERR_409</button>'}
-                </span>
-              </div>
-            </div>
-
-            {/* Product Showcase Visual */}
-            <div className="flex items-center gap-4 text-6xl select-none bg-white/70 backdrop-blur px-6 py-5 rounded-2xl border border-white shadow-inner">
-              <span title="Headphones">🎧</span>
-              <span title="Smartwatch">⌚</span>
-              <span title="Smartphone">📱</span>
-              <span title="Plant">🪴</span>
-            </div>
-          </div>
-
-          {/* Trust Badges */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-            <div className="flex items-center gap-3">
-              <Truck className="w-6 h-6 text-blue-600 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-slate-800">Free Shipping</p>
-                <p className="text-xs text-slate-500">On orders over $50</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <ShieldCheck className="w-6 h-6 text-blue-600 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-slate-800">Secure Payments</p>
-                <p className="text-xs text-slate-500">100% protected</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <RotateCcw className="w-6 h-6 text-blue-600 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-slate-800">Easy Returns</p>
-                <p className="text-xs text-slate-500">30-day return policy</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Headphones className="w-6 h-6 text-blue-600 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-slate-800">24/7 Support</p>
-                <p className="text-xs text-slate-500">Always here to help</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Shop by Category */}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-slate-900">Shop by Category</h2>
+            <div className="pitor-sidebar-footer">
               <button
-                onClick={onCrossToWMS}
-                className="text-sm text-blue-600 font-medium flex items-center gap-1 hover:underline cursor-pointer"
+                onClick={onTriggerChaos}
+                className="pitor-sidebar-item"
+                style={{ justifyContent: 'space-between', cursor: 'pointer', fontWeight: 500 }}
               >
-                View All <ChevronRight className="w-4 h-4" />
+                <span>View All Categories</span>
+                <ArrowRight size={15} />
               </button>
             </div>
-            <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
-              {shopByCategory.map((item) => (
-                <div
-                  key={item.name}
-                  className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col items-center text-center hover:shadow-sm transition cursor-default"
-                >
-                  <div
-                    className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl mb-2"
-                    style={{ backgroundColor: item.bg }}
-                  >
-                    {item.emoji}
-                  </div>
-                  <span className="text-xs font-medium text-slate-700">{item.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          </aside>
 
-          {/* Best Sellers */}
+          {/* Right Main Column */}
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-slate-900">Best Sellers</h2>
-              <button onClick={onTriggerChaos} className="text-sm text-blue-600 font-medium cursor-pointer">
+            {/* Hero Banner */}
+            <div className="pitor-hero">
+              <div>
+                <div className="pitor-hero-eyebrow">WELCOME TO PITOR</div>
+                <h1>Discover. Shop. Enjoy.</h1>
+                <p>Find the best products at the best prices. Fast delivery. Easy returns.</p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <button
+                    onClick={onTriggerChaos}
+                    className={`pitor-shop-btn ${
+                      isVanished('pitor-shop-now') ? 'btn-vanished' : 'btn-visible'
+                    }`}
+                  >
+                    Shop Now
+                  </button>
+                  <span className="exposed-html">{'<button onclick="wms_sync()">ERR_409</button>'}</span>
+                </div>
+              </div>
+
+              {/* Clean Product Showcase */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                <div style={{ background: '#fff', padding: 18, borderRadius: 16, boxShadow: '0 8px 20px rgba(15,23,42,0.08)' }}>
+                  <Headphones size={48} color="#334155" />
+                </div>
+                <div style={{ background: '#fff', padding: 18, borderRadius: 16, boxShadow: '0 8px 20px rgba(15,23,42,0.08)' }}>
+                  <Watch size={48} color="#0b5ed7" />
+                </div>
+                <div style={{ background: '#fff', padding: 18, borderRadius: 16, boxShadow: '0 8px 20px rgba(15,23,42,0.08)' }}>
+                  <Smartphone size={48} color="#1e293b" />
+                </div>
+              </div>
+            </div>
+
+            {/* Trust Badges */}
+            <div className="pitor-trust-bar">
+              <div className="pitor-trust-item">
+                <Truck size={22} color="#0b5ed7" />
+                <div>
+                  <div className="pitor-trust-title">Free Shipping</div>
+                  <div className="pitor-trust-sub">On orders over $50</div>
+                </div>
+              </div>
+              <div className="pitor-trust-item">
+                <ShieldCheck size={22} color="#0b5ed7" />
+                <div>
+                  <div className="pitor-trust-title">Secure Payments</div>
+                  <div className="pitor-trust-sub">100% protected</div>
+                </div>
+              </div>
+              <div className="pitor-trust-item">
+                <RotateCcw size={22} color="#0b5ed7" />
+                <div>
+                  <div className="pitor-trust-title">Easy Returns</div>
+                  <div className="pitor-trust-sub">30-day return policy</div>
+                </div>
+              </div>
+              <div className="pitor-trust-item">
+                <Headphones size={22} color="#0b5ed7" />
+                <div>
+                  <div className="pitor-trust-title">24/7 Support</div>
+                  <div className="pitor-trust-sub">Always here to help</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Shop by Category */}
+            <div className="pitor-section-head">
+              <h2>Shop by Category</h2>
+              <button onClick={onCrossToWMS} className="pitor-view-all" style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                View All <ChevronRight size={15} />
+              </button>
+            </div>
+            <div className="pitor-cat-grid">
+              {shopByCategory.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.name} className="pitor-cat-card">
+                    <div className="pitor-cat-thumb" style={{ background: item.bg }}>
+                      <Icon size={24} color={item.color} />
+                    </div>
+                    <span className="pitor-cat-name">{item.name}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Best Sellers */}
+            <div className="pitor-section-head">
+              <h2>Best Sellers</h2>
+              <button onClick={onTriggerChaos} className="pitor-view-all">
                 View All
               </button>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-              {bestSellers.map((prod) => (
-                <div
-                  key={prod.name}
-                  className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col justify-between hover:shadow-md transition"
-                >
-                  <div className="h-24 bg-slate-50 rounded-lg flex items-center justify-center text-4xl mb-2">
-                    {prod.emoji}
+            <div className="pitor-best-grid">
+              {bestSellers.map((prod) => {
+                const Icon = prod.icon;
+                return (
+                  <div key={prod.name} className="pitor-product-card">
+                    <div className="pitor-product-img">
+                      <Icon size={36} color="#334155" />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: '#111827' }}>{prod.name}</div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: '#0b5ed7', marginTop: 3 }}>
+                        {prod.price}
+                      </div>
+                      {prod.exposedHtml ? (
+                        <div className="exposed-html" style={{ marginTop: 6 }}>
+                          {prod.exposedHtml}
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: 11, color: '#6b7280', marginTop: 4 }}>{prod.normalDesc}</div>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-xs font-semibold text-slate-800 truncate">{prod.name}</h3>
-                    <p className="text-sm font-bold text-blue-600 mt-0.5">{prod.price}</p>
-                    {prod.exposedHtml ? (
-                      <div className="mt-1.5 exposed-html text-[10px]">{prod.exposedHtml}</div>
-                    ) : (
-                      <p className="text-[11px] text-slate-500 mt-1">{prod.normalDesc}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
