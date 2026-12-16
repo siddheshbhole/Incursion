@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useMultiverse } from '../context/MultiverseContext';
 
 export default function LiquidIncursionOverlay() {
-  const [blobs, setBlobs] = useState([]);
+  const { htmlError } = useMultiverse();
+  const [shapes, setShapes] = useState([]);
   const rafRef = useRef(null);
 
   useEffect(() => {
@@ -9,65 +11,43 @@ export default function LiquidIncursionOverlay() {
 
     const animate = (now) => {
       const t = (now - startTime) / 1000;
-      // 18-second organic incursion cycle: enter small -> expand & merge -> split & recede -> pause
-      const cycle = t % 18;
-      const envelope =
-        cycle < 2
-          ? 0
-          : cycle < 8
-          ? (cycle - 2) / 6 // expand
-          : cycle < 13
-          ? 1 // full organic flow
-          : cycle < 17
-          ? 1 - (cycle - 13) / 4 // recede & split
+      // Unpredictable coverage cycle: Small -> Medium -> Large -> Extreme (40-60% viewport)
+      const cycle = t % 16;
+      const extremeSurge =
+        cycle > 9 && cycle < 13.5
+          ? Math.sin(((cycle - 9) / 4.5) * Math.PI)
           : 0;
 
-      const scale = Math.sin(envelope * Math.PI * 0.5);
-
-      const nextBlobs = [
-        // Main spreading ink mass
+      setShapes([
+        // Expanding ink mass from shifting corners (Extreme surge up to ~60%+ screen)
         {
-          cx: 220 + Math.sin(t * 0.45) * 180 + Math.cos(t * 0.25) * 90,
-          cy: 260 + Math.cos(t * 0.38) * 160 + Math.sin(t * 0.22) * 80,
-          rx: Math.max(8, (180 + Math.sin(t * 0.9) * 55) * scale),
-          ry: Math.max(8, (150 + Math.cos(t * 0.75) * 45) * scale),
-          rot: t * 18,
+          cx: 260 + Math.sin(t * 0.41) * 280,
+          cy: 220 + Math.cos(t * 0.34) * 200,
+          rx: 210 + Math.sin(t * 0.8) * 70 + extremeSurge * 620,
+          ry: 160 + Math.cos(t * 0.65) * 55 + extremeSurge * 460,
+          rot: t * 14,
         },
-        // Secondary merging lobe
+        // Elongated horizontal/diagonal trail
         {
-          cx: 520 + Math.cos(t * 0.52) * 240,
-          cy: 420 + Math.sin(t * 0.41) * 190,
-          rx: Math.max(6, (155 + Math.cos(t * 1.1) * 45) * scale),
-          ry: Math.max(6, (130 + Math.sin(t * 0.85) * 40) * scale),
-          rot: -t * 14,
+          cx: 760 + Math.cos(t * 0.37) * 300,
+          cy: 420 + Math.sin(t * 0.45) * 220,
+          rx: 260 + Math.cos(t * 0.9) * 70 + extremeSurge * 340,
+          ry: 84 + Math.sin(t * 1.1) * 28 + extremeSurge * 220,
+          rot: -24 + Math.sin(t * 0.5) * 28,
         },
-        // Drifting satellite blob that splits & merges back
+        // Secondary merging mass
         {
-          cx: 860 + Math.sin(t * 0.68 + 1.2) * 260,
-          cy: 340 + Math.cos(t * 0.54 + 0.7) * 210,
-          rx: Math.max(4, (110 + Math.sin(t * 1.3) * 38) * scale),
-          ry: Math.max(4, (95 + Math.cos(t * 1.05) * 32) * scale),
-          rot: t * 22,
+          cx: 1080 + Math.sin(t * 0.52 + 1.1) * 240,
+          cy: 580 + Math.cos(t * 0.44) * 200,
+          rx: 195 + Math.sin(t * 1.05) * 55 + extremeSurge * 280,
+          ry: 150 + Math.cos(t * 0.85) * 48 + extremeSurge * 240,
+          rot: t * 19,
         },
-        // Smaller emerging droplet
-        {
-          cx: 1080 + Math.cos(t * 0.78) * 200,
-          cy: 640 + Math.sin(t * 0.62) * 180,
-          rx: Math.max(2, (72 + Math.sin(t * 1.6) * 28) * scale),
-          ry: Math.max(2, (64 + Math.cos(t * 1.4) * 24) * scale),
-          rot: -t * 25,
-        },
-        // Lower-left ink tendril
-        {
-          cx: 340 + Math.sin(t * 0.58 + 2.1) * 210,
-          cy: 710 + Math.cos(t * 0.49 + 1.5) * 150,
-          rx: Math.max(3, (95 + Math.cos(t * 1.2) * 35) * scale),
-          ry: Math.max(3, (82 + Math.sin(t * 0.95) * 30) * scale),
-          rot: t * 16,
-        },
-      ];
-
-      setBlobs(nextBlobs);
+        // Detached splash droplets
+        { cx: 420 + Math.sin(t * 0.78 + 2.0) * 300, cy: 660 + Math.cos(t * 0.62) * 180, rx: 46 + Math.sin(t * 1.5) * 18, ry: 28 + Math.cos(t * 1.3) * 12, rot: t * 32 },
+        { cx: 940 + Math.cos(t * 0.85) * 260, cy: 180 + Math.sin(t * 0.7) * 140, rx: 36 + Math.cos(t * 1.7) * 14, ry: 24 + Math.sin(t * 1.4) * 10, rot: -t * 28 },
+        { cx: 180 + Math.sin(t * 0.92) * 150, cy: 580 + Math.cos(t * 0.75) * 160, rx: 26 + Math.sin(t * 1.9) * 10, ry: 18 + Math.cos(t * 1.6) * 8, rot: t * 40 },
+      ]);
       rafRef.current = requestAnimationFrame(animate);
     };
 
@@ -92,40 +72,84 @@ export default function LiquidIncursionOverlay() {
         style={{ width: '100%', height: '100%', display: 'block' }}
       >
         <defs>
-          {/* Gooey Metaball Liquid Filter + Subtle Thin White Outline */}
-          <filter id="liquid-incursion-goo" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="22" result="blur" />
+          <filter id="gooey-splatter-fluid" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="24" result="blur" />
             <feColorMatrix
               in="blur"
               mode="matrix"
               values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -11"
               result="goo"
             />
-            {/* Thin white outline around the merged liquid */}
-            <feMorphology in="goo" operator="dilate" radius="1.6" result="dilated" />
-            <feComposite in="dilated" in2="goo" operator="out" result="outline" />
-            <feFlood floodColor="#ffffff" floodOpacity="0.45" result="whiteColor" />
-            <feComposite in="whiteColor" in2="outline" operator="in" result="whiteOutline" />
-            <feMerge>
-              <feMergeNode in="goo" />
-              <feMergeNode in="whiteOutline" />
-            </feMerge>
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.018 0.024"
+              numOctaves="3"
+              seed="11"
+              result="noise"
+            />
+            <feDisplacementMap
+              in="goo"
+              in2="noise"
+              scale="50"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
           </filter>
         </defs>
 
-        <g filter="url(#liquid-incursion-goo)" fill="#040814">
-          {blobs.map((b, i) => (
+        {/* Outer darker charcoal edge */}
+        <g filter="url(#gooey-splatter-fluid)" fill="#0f172a" opacity="0.62">
+          {shapes.map((s, i) => (
             <ellipse
-              key={i}
-              cx={b.cx}
-              cy={b.cy}
-              rx={b.rx}
-              ry={b.ry}
-              transform={`rotate(${b.rot} ${b.cx} ${b.cy})`}
+              key={`outer-${i}`}
+              cx={s.cx}
+              cy={s.cy}
+              rx={s.rx}
+              ry={s.ry}
+              transform={`rotate(${s.rot} ${s.cx} ${s.cy})`}
+            />
+          ))}
+        </g>
+
+        {/* Inner deep black ink core */}
+        <g filter="url(#gooey-splatter-fluid)" fill="#020305" opacity="0.78">
+          {shapes.map((s, i) => (
+            <ellipse
+              key={`core-${i}`}
+              cx={s.cx}
+              cy={s.cy}
+              rx={s.rx * 0.75}
+              ry={s.ry * 0.75}
+              transform={`rotate(${s.rot} ${s.cx} ${s.cy})`}
             />
           ))}
         </g>
       </svg>
+
+      {/* HTML Error Code emerging directly inside the fluctuating dark fluid */}
+      {htmlError && shapes[0] && (
+        <div
+          style={{
+            position: 'absolute',
+            left: `${(shapes[0].cx / 1440) * 100}%`,
+            top: `${(shapes[0].cy / 900) * 100}%`,
+            transform: 'translate(-50%, -50%)',
+            maxWidth: 360,
+            color: '#93c5fd',
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 11.5,
+            lineHeight: 1.45,
+            textShadow: '0 0 8px rgba(239,68,68,0.65)',
+            pointerEvents: 'none',
+          }}
+          className="glitch-active"
+        >
+          <div style={{ color: '#ef4444', fontWeight: 700, marginBottom: 4 }}>
+            // {htmlError.id}
+          </div>
+          <pre style={{ whiteSpace: 'pre-wrap' }}>{htmlError.code}</pre>
+        </div>
+      )}
     </div>
   );
 }
