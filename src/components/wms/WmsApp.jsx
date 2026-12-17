@@ -13,9 +13,9 @@ import {
 } from 'lucide-react';
 import { useMultiverse } from '../../context/MultiverseContext';
 
-export default function WmsApp() {
+export default function WmsApp({ overridePage } = {}) {
   const {
-    wmsPage,
+    wmsPage: ctxWmsPage,
     setWmsPage,
     setUniverse,
     setEcomPage,
@@ -32,6 +32,8 @@ export default function WmsApp() {
     toggleStaffStatus,
     activeIncursion,
   } = useMultiverse();
+
+  const wmsPage = overridePage || ctxWmsPage;
 
   const [invSearch, setInvSearch] = useState('');
   const [stockForm, setStockForm] = useState({

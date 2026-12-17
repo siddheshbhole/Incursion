@@ -14,9 +14,9 @@ import {
 } from 'lucide-react';
 import { useMultiverse } from '../../context/MultiverseContext';
 
-export default function PitorApp() {
+export default function PitorApp({ overridePage } = {}) {
   const {
-    ecomPage,
+    ecomPage: ctxEcomPage,
     setEcomPage,
     setUniverse,
     setWmsPage,
@@ -37,6 +37,8 @@ export default function PitorApp() {
     activeIncursion,
     triggerIncursion,
   } = useMultiverse();
+
+  const ecomPage = overridePage || ctxEcomPage;
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');

@@ -1,17 +1,32 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMultiverse } from '../context/MultiverseContext';
+import PitorApp from './ecommerce/PitorApp';
+import WmsApp from './wms/WmsApp';
+
+const PORTAL_MAP = {
+  home: { u: 'ecommerce', p: 'catalog' },
+  catalog: { u: 'wms', p: 'inventory' },
+  cart: { u: 'wms', p: 'orders' },
+  orders: { u: 'wms', p: 'analytics' },
+  'wms-dashboard': { u: 'ecommerce', p: 'home' },
+  'wms-inventory': { u: 'wms', p: 'dashboard' },
+  'wms-orders': { u: 'ecommerce', p: 'cart' },
+  'wms-analytics': { u: 'ecommerce', p: 'orders' },
+};
 
 export default function LiquidIncursionOverlay() {
-  const { htmlError } = useMultiverse();
+  const { universe, ecomPage, wmsPage, htmlError } = useMultiverse();
   const [shapes, setShapes] = useState([]);
   const rafRef = useRef(null);
+
+  const currentKey = universe === 'ecommerce' ? ecomPage : `wms-${wmsPage}`;
+  const target = PORTAL_MAP[currentKey] || { u: 'ecommerce', p: 'catalog' };
 
   useEffect(() => {
     const startTime = performance.now();
 
     const animate = (now) => {
       const t = (now - startTime) / 1000;
-      // Unpredictable coverage cycle: Small -> Medium -> Large -> Extreme (40-60% viewport)
       const cycle = t % 16;
       const extremeSurge =
         cycle > 9 && cycle < 13.5
@@ -19,7 +34,6 @@ export default function LiquidIncursionOverlay() {
           : 0;
 
       setShapes([
-        // Expanding ink mass from shifting corners (Extreme surge up to ~60%+ screen)
         {
           cx: 260 + Math.sin(t * 0.41) * 280,
           cy: 220 + Math.cos(t * 0.34) * 200,
@@ -27,7 +41,6 @@ export default function LiquidIncursionOverlay() {
           ry: 160 + Math.cos(t * 0.65) * 55 + extremeSurge * 460,
           rot: t * 14,
         },
-        // Elongated horizontal/diagonal trail
         {
           cx: 760 + Math.cos(t * 0.37) * 300,
           cy: 420 + Math.sin(t * 0.45) * 220,
@@ -35,7 +48,6 @@ export default function LiquidIncursionOverlay() {
           ry: 84 + Math.sin(t * 1.1) * 28 + extremeSurge * 220,
           rot: -24 + Math.sin(t * 0.5) * 28,
         },
-        // Secondary merging mass
         {
           cx: 1080 + Math.sin(t * 0.52 + 1.1) * 240,
           cy: 580 + Math.cos(t * 0.44) * 200,
@@ -43,10 +55,27 @@ export default function LiquidIncursionOverlay() {
           ry: 150 + Math.cos(t * 0.85) * 48 + extremeSurge * 240,
           rot: t * 19,
         },
-        // Detached splash droplets
-        { cx: 420 + Math.sin(t * 0.78 + 2.0) * 300, cy: 660 + Math.cos(t * 0.62) * 180, rx: 46 + Math.sin(t * 1.5) * 18, ry: 28 + Math.cos(t * 1.3) * 12, rot: t * 32 },
-        { cx: 940 + Math.cos(t * 0.85) * 260, cy: 180 + Math.sin(t * 0.7) * 140, rx: 36 + Math.cos(t * 1.7) * 14, ry: 24 + Math.sin(t * 1.4) * 10, rot: -t * 28 },
-        { cx: 180 + Math.sin(t * 0.92) * 150, cy: 580 + Math.cos(t * 0.75) * 160, rx: 26 + Math.sin(t * 1.9) * 10, ry: 18 + Math.cos(t * 1.6) * 8, rot: t * 40 },
+        {
+          cx: 420 + Math.sin(t * 0.78 + 2.0) * 300,
+          cy: 660 + Math.cos(t * 0.62) * 180,
+          rx: 46 + Math.sin(t * 1.5) * 18,
+          ry: 28 + Math.cos(t * 1.3) * 12,
+          rot: t * 32,
+        },
+        {
+          cx: 940 + Math.cos(t * 0.85) * 260,
+          cy: 180 + Math.sin(t * 0.7) * 140,
+          rx: 36 + Math.cos(t * 1.7) * 14,
+          ry: 24 + Math.sin(t * 1.4) * 10,
+          rot: -t * 28,
+        },
+        {
+          cx: 180 + Math.sin(t * 0.92) * 150,
+          cy: 580 + Math.cos(t * 0.75) * 160,
+          rx: 26 + Math.sin(t * 1.9) * 10,
+          ry: 18 + Math.cos(t * 1.6) * 8,
+          rot: t * 40,
+        },
       ]);
       rafRef.current = requestAnimationFrame(animate);
     };
@@ -67,9 +96,11 @@ export default function LiquidIncursionOverlay() {
       aria-hidden="true"
     >
       <svg
+        width="100%"
+        height="100%"
         viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
-        style={{ width: '100%', height: '100%', display: 'block' }}
+        preserveAspectRatio="none"
+        style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
       >
         <defs>
           <filter id="gooey-splatter-fluid" x="-25%" y="-25%" width="150%" height="150%">
@@ -95,36 +126,45 @@ export default function LiquidIncursionOverlay() {
               yChannelSelector="G"
             />
           </filter>
+
+          <mask id="fluid-portal-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="900">
+            <rect x="0" y="0" width="1440" height="900" fill="black" />
+            <g filter="url(#gooey-splatter-fluid)" fill="white">
+              {shapes.map((s, i) => (
+                <ellipse
+                  key={`mask-${i}`}
+                  cx={s.cx}
+                  cy={s.cy}
+                  rx={s.rx}
+                  ry={s.ry}
+                  transform={`rotate(${s.rot} ${s.cx} ${s.cy})`}
+                />
+              ))}
+            </g>
+          </mask>
         </defs>
-
-        {/* Outer darker charcoal edge */}
-        <g filter="url(#gooey-splatter-fluid)" fill="#0f172a" opacity="0.62">
-          {shapes.map((s, i) => (
-            <ellipse
-              key={`outer-${i}`}
-              cx={s.cx}
-              cy={s.cy}
-              rx={s.rx}
-              ry={s.ry}
-              transform={`rotate(${s.rot} ${s.cx} ${s.cy})`}
-            />
-          ))}
-        </g>
-
-        {/* Inner deep black ink core */}
-        <g filter="url(#gooey-splatter-fluid)" fill="#020305" opacity="0.78">
-          {shapes.map((s, i) => (
-            <ellipse
-              key={`core-${i}`}
-              cx={s.cx}
-              cy={s.cy}
-              rx={s.rx * 0.75}
-              ry={s.ry * 0.75}
-              transform={`rotate(${s.rot} ${s.cx} ${s.cy})`}
-            />
-          ))}
-        </g>
       </svg>
+
+      {/* Exact same PitorApp / WmsApp page rendered inside the dark fluctuating fluid */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          paddingTop: 54,
+          background: '#050811',
+          mask: 'url(#fluid-portal-mask)',
+          WebkitMask: 'url(#fluid-portal-mask)',
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ filter: 'invert(0.92) hue-rotate(180deg)', opacity: 0.92 }}>
+          {target.u === 'ecommerce' ? (
+            <PitorApp overridePage={target.p} />
+          ) : (
+            <WmsApp overridePage={target.p} />
+          )}
+        </div>
+      </div>
 
       {/* HTML Error Code emerging directly inside the fluctuating dark fluid */}
       {htmlError && shapes[0] && (
